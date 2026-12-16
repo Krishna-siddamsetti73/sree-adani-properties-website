@@ -31,6 +31,10 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  if (!auth) {
+    return NextResponse.json({ error: "Authentication is not configured." }, { status: 503 });
+  }
+
   if (!isSameOriginRequest(request)) {
     return NextResponse.json({ error: "Request could not be verified." }, { status: 403 });
   }

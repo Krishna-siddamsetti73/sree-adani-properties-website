@@ -3,6 +3,8 @@ import { auth } from "@/lib/auth";
 import { getDatabase } from "@/lib/db";
 
 export async function getAdminSession(requestHeaders?: Headers) {
+  if (!auth) return null;
+
   const session = await auth.api.getSession({
     headers: requestHeaders ?? (await headers()),
   });

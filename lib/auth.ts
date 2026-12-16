@@ -3,9 +3,9 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { databaseName, getDatabase, mongoClient } from "@/lib/db";
 
-if (!process.env.BETTER_AUTH_SECRET || process.env.BETTER_AUTH_SECRET.length < 32) {
-  throw new Error("BETTER_AUTH_SECRET must be configured with at least 32 characters.");
-}
+const isAuthConfigured = Boolean(
+  process.env.BETTER_AUTH_SECRET && process.env.BETTER_AUTH_SECRET.length >= 32,
+);
 
 const baseURL =
   process.env.BETTER_AUTH_URL ??
@@ -15,7 +15,7 @@ const baseURL =
       ? `https://${process.env.VERCEL_URL}`
       : process.env.V0_RUNTIME_URL);
 
-export const auth = betterAuth({
+export const auth = isAuthConfigured ? betterAuth({
   database: mongodbAdapter(mongoClient.db(databaseName), { client: mongoClient }),
   baseURL,
   hooks: {
@@ -99,4 +99,4 @@ export const auth = betterAuth({
         },
       }
     : {}),
-});
+}) : null;
