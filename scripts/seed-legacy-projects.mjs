@@ -41,6 +41,7 @@ const records = [
     createdAt: now,
     updatedAt: now,
   },
+  
 ];
 
 const client = new MongoClient(uri);

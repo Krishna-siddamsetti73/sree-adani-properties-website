@@ -12,7 +12,7 @@ export default async function PrivacyPage() {
       <h2>Information you provide</h2><p>When you submit an enquiry, the form collects your name and mobile number, and may also collect an email address, project interest, enquiry type, preferred visit date, plot-size preference and message.</p>
       <h2>How enquiries are used</h2><p>The information is stored in the company&apos;s enquiry system so the team can review and respond to your request. Enquiry records are available only in the protected administration area.</p>
       <h2>Service providers</h2><p>The website uses MongoDB Atlas to store project and enquiry records, Cloudinary to store project media, and Vercel to host the website. Vercel Analytics may collect technical usage information in production.</p>
-      <h2>Administrator access</h2><p>The administration area requires a password-protected account. Passwords are handled by Better Auth and are not stored in the website as plain text.</p>
+      <h2>Administrator access</h2><p>The administration area is protected by credentials configured in the server environment. Admin sign-in verification does not use a user database.</p>
       <h2>Contact</h2><p>For questions about an enquiry submitted through this website, contact {settings.brandName}{settings.contactEmail ? <> at <a href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a></> : " through the Contact page."}{settings.contactPhone ? <> You can also call <a href={`tel:${settings.contactPhone.replace(/[^+\d]/g, "")}`}>{settings.contactPhone}</a>.</> : null}</p>
       <p className="privacy-review-note">This notice describes the website&apos;s current features and should be reviewed by the company before publication.</p>
     </div></article><PublicFooter /></main>;

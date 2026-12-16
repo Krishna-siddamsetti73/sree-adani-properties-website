@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Building2, ChevronDown, CircleUserRound, FileImage, LayoutDashboard, LogOut, Mail, Settings2 } from "lucide-react";
-import { authClient } from "@/lib/auth-client";
 import type { Project } from "@/lib/models";
 import type { ProjectAsset, SiteSettings } from "@/lib/models";
 import { LeadManager } from "@/components/admin/lead-manager";
@@ -57,7 +56,7 @@ export function AdminDashboard({
   async function logout() {
     setLogoutMessage("");
     try {
-      await authClient.signOut();
+      await fetch("/api/admin/auth", { method: "DELETE" });
       window.location.assign("/admin/login");
     } catch {
       setLogoutMessage("Sign out could not be completed. Please try again.");
