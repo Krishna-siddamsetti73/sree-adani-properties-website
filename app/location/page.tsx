@@ -1,61 +1,46 @@
-import { MapPin } from "lucide-react";
-import { Footer, Navbar, PageHero, SectionLabel } from "@/components/site";
-import { keyLocationDetails, locationHighlights } from "@/lib/site-data";
+import Link from "next/link";
+import { ArrowUpRight, MapPin } from "lucide-react";
+import { PublicFooter, PublicNavbar } from "@/components/public-shell";
+import { PageHero, SectionLabel } from "@/components/site";
+import { getPublishedProjects } from "@/lib/projects";
+
+export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Location | Sree Avani Properties",
-  description: "Yadadri Farms location at Peddakandukur.",
+  description: "Explore project locations and nearby points of interest.",
 };
-export default function LocationPage() {
-  return (
-    <main className="bg-[#f5f1e8] text-[#183a30]">
-      <Navbar />
-      <PageHero
-        eyebrow="Yadadri Farms"
-        title={
-          <>
-            Find your <em className="font-normal text-[#e8ba55]">way.</em>
-          </>
-        }
-        intro="Peddakandukur · Yadadri"
-      />
-      <section className="mx-auto grid max-w-7xl gap-14 px-5 py-24 lg:grid-cols-2 lg:px-10 lg:py-32">
-        <div>
-          <SectionLabel>Location highlights</SectionLabel>
-          <h2 className="font-serif text-5xl leading-none">
-            Connected to
-            <br />
-            <em className="font-normal text-[#287d6d]">what matters.</em>
-          </h2>
-          <div className="mt-10 grid gap-4 text-sm text-[#50685b]">
-            {locationHighlights.map((item) => (
-              <div
-                key={item}
-                className="flex gap-3 border-b border-[#d8d0c0] pb-3"
-              >
-                <MapPin className="size-4 shrink-0 text-[#a87b2e]" />
-                {item}
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="rounded-[2rem] bg-[#dfe8df] p-8">
-          <div className="relative min-h-[360px] overflow-hidden rounded-[1.5rem] bg-[#cbd9c7]">
-            <div className="absolute inset-10 rounded-[45%] border-2 border-dashed border-[#9bb092]" />
-            <div className="absolute left-1/2 top-1/2 flex size-32 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#173d31] text-center text-[10px] font-bold uppercase tracking-widest text-white">
-              Peddakandukur
-              <br />
-              Yadadri
-            </div>
-          </div>
-          <SectionLabel>Key location details</SectionLabel>
-          <div className="grid gap-3 text-sm text-[#50685b]">
-            {keyLocationDetails.map((item) => (
-              <p key={item}>{item}</p>
-            ))}
-          </div>
-        </div>
-      </section>
-      <Footer />
-    </main>
+
+export default async function LocationPage() {
+  const projects = await getPublishedProjects();
+  const locationHighlights = projects.flatMap((project) =>
+    project.locationHighlights.map((item, index) => ({ id: `${project.id}-highlight-${index}`, projectName: project.name, item })),
   );
+  const locationDetails = projects.flatMap((project) =>
+    project.locationDetails.map((item, index) => ({ id: `${project.id}-detail-${index}`, projectName: project.name, item })),
+  );
+
+  return <main><PublicNavbar /><PageHero eyebrow="Explore the area" title={<>Find your <em className="font-normal text-accent">way.</em></>} intro="Location details and directions for our published projects." />
+    <section className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:px-12 lg:py-20">
+      <div>
+        <SectionLabel>Nearby highlights</SectionLabel>
+        <h2 className="font-serif text-4xl leading-tight text-foreground sm:text-5xl">Connected to<br /><em className="font-normal text-primary">what matters.</em></h2>
+        <div className="location-list location-list-light mt-8">
+          {locationHighlights.map(({ id, projectName, item }) => <div key={id}><MapPin aria-hidden="true" /><span><strong className="text-foreground">{projectName}</strong> · {item}</span></div>)}
+          {!locationHighlights.length && <p className="py-4 text-sm leading-relaxed text-muted-foreground">Location highlights will appear here when published in a project profile.</p>}
+        </div>
+      </div>
+      <div className="location-detail-panel">
+        <SectionLabel>Key location details</SectionLabel>
+        <div className="grid gap-4 text-sm leading-relaxed text-muted-foreground">
+          {locationDetails.map(({ id, projectName, item }) => <p key={id}><span className="font-medium text-foreground">{projectName}:</span> {item}</p>)}
+          {!locationDetails.length && <p>Project-specific location details will appear here when available.</p>}
+        </div>
+        <h3 className="mt-10 font-serif text-3xl text-foreground">Project directions</h3>
+        <div className="mt-4 grid gap-3">
+          {projects.map((project) => <div key={project.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-border py-4"><div><p className="font-medium text-foreground">{project.name}</p><p className="mt-1 text-sm text-muted-foreground">{project.location || project.address}</p></div>{project.mapUrl ? <a className="text-link" href={project.mapUrl} target="_blank" rel="noreferrer">Directions <ArrowUpRight aria-hidden="true" /></a> : <Link className="text-link" href={`/projects/${project.slug}`}>Project details <ArrowUpRight aria-hidden="true" /></Link>}</div>)}
+          {!projects.length && <p className="border-t border-border py-4 text-sm text-muted-foreground">Published projects will appear here.</p>}
+        </div>
+      </div>
+    </section>
+    <PublicFooter /></main>;
 }

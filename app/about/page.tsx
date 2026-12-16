@@ -1,4 +1,16 @@
-import { Footer, Navbar, PageHero, ProjectCard, SectionLabel } from '@/components/site'
-import { projects } from '@/lib/site-data'
-export const metadata = { title: 'About | Sree Avani Properties', description: 'Sree Avani Properties real estate projects.' }
-export default function AboutPage() { return <main className="bg-[#f5f1e8] text-[#183a30]"><Navbar /><PageHero eyebrow="The company" title={<>Sree Avani <em className="font-normal text-[#e8ba55]">Properties</em></>} intro="Real Estate · Projects" /><section className="mx-auto grid max-w-7xl gap-12 px-5 py-24 lg:grid-cols-[.8fr_1.2fr] lg:px-10 lg:py-36"><div><SectionLabel>About</SectionLabel><h2 className="font-serif text-5xl leading-none sm:text-7xl">Places with<br /><em className="font-normal text-[#b26a63]">possibility.</em></h2></div><div className="max-w-xl lg:pt-12"><p className="text-2xl leading-relaxed text-[#365449]">Sree Avani Properties presents real estate projects with Yadadri Farms as its current project at Peddakandukur.</p><p className="mt-6 leading-relaxed text-[#65776e]">Explore the project portfolio and enquire with us for more information.</p></div></section><section className="bg-[#e8e1d3] py-24 lg:py-32"><div className="mx-auto max-w-7xl px-5 lg:px-10"><SectionLabel>Our portfolio</SectionLabel><div className="grid gap-6 md:grid-cols-2">{projects.map((project) => <ProjectCard key={project.slug} project={project} />)}</div></div></section><Footer /></main> }
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { PublicFooter, PublicNavbar } from "@/components/public-shell";
+import { PageHero, ProjectCard, SectionLabel } from "@/components/site";
+import { getPublishedProjects } from "@/lib/projects";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "About | Sree Avani Properties", description: "Learn about Sree Avani Properties and explore its published real estate projects." };
+
+export default async function AboutPage() {
+  const projects = await getPublishedProjects();
+  return <main><PublicNavbar /><PageHero eyebrow="The company" title={<>Sree Avani <em className="font-normal text-accent">Properties.</em></>} intro="Real estate projects presented with clarity, care and a focus on place." />
+    <section className="editorial-intro"><div><SectionLabel>About us</SectionLabel><h2 className="font-serif text-4xl leading-tight text-foreground sm:text-6xl">Places with<br /><em className="font-normal text-primary">possibility.</em></h2></div><div className="editorial-intro-copy"><p className="text-lg leading-relaxed text-muted-foreground">Sree Avani Properties presents its published developments with clear project information and a focus on place.</p><p className="mt-5 text-sm leading-relaxed text-muted-foreground">Explore the portfolio for project-specific details, or get in touch to discuss a site visit and availability.</p><Link className="text-link mt-6" href="/contact">Speak with our team <ArrowUpRight aria-hidden="true" /></Link></div></section>
+    <section className="featured-section"><div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-12 lg:py-20"><SectionLabel>Current portfolio</SectionLabel><h2 className="font-serif text-4xl text-foreground sm:text-6xl">Our projects.</h2>{projects.length ? <div className="mt-8 grid gap-5 md:grid-cols-2">{projects.map((project) => <ProjectCard key={project.id} project={project} />)}</div> : <p className="mt-5 text-sm text-muted-foreground">Project information will be added soon.</p>}</div></section>
+    <PublicFooter /></main>;
+}

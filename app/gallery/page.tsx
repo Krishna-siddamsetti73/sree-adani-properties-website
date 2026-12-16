@@ -1,50 +1,18 @@
-import Image from "next/image";
-import { Footer, Navbar, PageHero, SectionLabel } from "@/components/site";
-import { galleryImages } from "@/lib/site-data";
-export const metadata = {
-  title: "Gallery | Sree Avani Properties",
-  description: "Yadadri Farms gallery.",
-};
-export default function GalleryPage() {
-  return (
-    <main className="bg-[#f5f1e8] text-[#183a30]">
-      <Navbar />
-      <PageHero
-        eyebrow="Visual archive"
-        title={
-          <>
-            Project <em className="font-normal text-[#e8ba55]">Gallery</em>
-          </>
-        }
-        intro="Yadadri Farms · Peddakandukur"
-      />
-      <section className="mx-auto max-w-7xl px-5 py-24 lg:px-10 lg:py-32">
-        <div className="mb-10 flex items-end justify-between">
-          <div>
-            <SectionLabel>All · Yadadri Farms</SectionLabel>
-            <h2 className="font-serif text-5xl">
-              A closer <em className="font-normal text-[#b26a63]">look.</em>
-            </h2>
-          </div>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {galleryImages.map((image, index) => (
-            <div
-              key={image}
-              className={`relative min-h-[300px] overflow-hidden ${index === 0 ? "sm:row-span-2 sm:min-h-[620px]" : ""}`}
-            >
-              <Image
-                src={image}
-                alt={`Yadadri Farms gallery image ${index + 1}`}
-                fill
-                className="object-cover transition duration-700 hover:scale-105"
-                sizes="(max-width: 640px) 100vw, 33vw"
-              />
-            </div>
-          ))}
-        </div>
-      </section>
-      <Footer />
-    </main>
-  );
+import { PublicFooter, PublicNavbar } from "@/components/public-shell";
+import { ImageGallery } from "@/components/image-gallery";
+import { PageHero, SectionLabel } from "@/components/site";
+import { getPublishedProjects } from "@/lib/projects";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Gallery | Sree Avani Properties", description: "View photographs from published Sree Avani Properties projects." };
+
+export default async function GalleryPage() {
+  const projects = await getPublishedProjects();
+  const images = projects.flatMap((project) => [
+    ...(project.coverImage?.url ? [{ url: project.coverImage.url, alt: project.coverImage.alt || project.name, projectName: project.name }] : []),
+    ...project.gallery.map((image) => ({ url: image.url, alt: image.alt || project.name, projectName: project.name })),
+  ]).filter((item, index, all) => all.findIndex((candidate) => candidate.url === item.url) === index);
+  return <main><PublicNavbar /><PageHero eyebrow="Project photography" title={<>A sense of <em className="font-normal text-accent">place.</em></>} intro="A closer look at the published project portfolio." />
+    <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-12 lg:py-20"><SectionLabel>Gallery</SectionLabel><ImageGallery items={images} /></section>
+    <PublicFooter /></main>;
 }
