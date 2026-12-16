@@ -1,30 +1,26 @@
-import { Footer, Navbar, PageHero, ProjectCard } from "@/components/site";
-import { projects } from "@/lib/site-data";
+import { PageHero } from "@/components/site";
+import { PublicFooter, PublicNavbar } from "@/components/public-shell";
+import { ProjectDirectory } from "@/components/project-directory";
+import { getPublishedProjectPage } from "@/lib/projects";
+
+export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "Our Projects | Sree Avani Properties",
-  description: "Explore projects from Sree Avani Properties.",
+  title: "Projects | Sree Avani Properties",
+  description: "Explore published projects from Sree Avani Properties by location, category and development stage.",
 };
-export default function ProjectsPage() {
-  return (
-    <main className="bg-[#f5f1e8] text-[#183a30]">
-      <Navbar />
-      <PageHero
-        eyebrow="Sree Avani Properties"
-        title={
-          <>
-            Our <em className="font-normal text-[#e8ba55]">Projects</em>
-          </>
-        }
-        intro="Explore projects from Sree Avani Properties."
-      />
-      <section className="mx-auto max-w-7xl px-5 py-24 lg:px-10 lg:py-32">
-        <div className="grid gap-6 md:grid-cols-2">
-          {projects.map((project) => (
-            <ProjectCard key={project.slug} project={project} />
-          ))}
-        </div>
-      </section>
-      <Footer />
-    </main>
-  );
+
+export default async function ProjectsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; category?: string; page?: string }> }) {
+  const params = await searchParams;
+  const page = Number.parseInt(params.page ?? "1", 10);
+  const result = await getPublishedProjectPage({
+    query: params.q,
+    developmentStatus: params.status,
+    category: params.category,
+    page: Number.isFinite(page) ? page : 1,
+  });
+
+  return <main><PublicNavbar /><PageHero eyebrow="Sree Avani Properties" title={<>Our <em className="font-normal text-accent">projects.</em></>} intro="Explore the current portfolio and find the project details that matter to you." />
+    <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-12 lg:py-20"><ProjectDirectory {...result} query={params.q ?? ""} status={params.status ?? ""} category={params.category ?? ""} /></section>
+    <PublicFooter />
+  </main>;
 }
