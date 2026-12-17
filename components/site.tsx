@@ -8,15 +8,15 @@ import type { Project, SiteSettings } from "@/lib/models";
 import type { ProjectNavItem } from "@/lib/projects";
 import { disclaimer, logoUrl } from "@/lib/site-data";
 
-export function Logo({ settings }: { settings: SiteSettings }) {
+export function Logo({ settings, inverse = false }: { settings: SiteSettings; inverse?: boolean }) {
   return (
     <Link href="/" className="flex items-center gap-3" aria-label={`${settings.brandName} home`}>
-      <span className="relative block h-12 w-20 shrink-0 sm:h-14 sm:w-24">
+      <span className="relative block h-14 w-20 shrink-0 sm:h-16 sm:w-24">
         <Image src={logoUrl} alt={`${settings.brandName} logo`} fill sizes="96px" className="object-contain object-left" unoptimized />
       </span>
-      <span className="max-w-36 text-[10px] font-semibold leading-tight tracking-[0.18em] text-primary-foreground">
+      <span className={`max-w-36 text-[10px] font-semibold leading-tight tracking-[0.18em] ${inverse ? "text-primary-foreground" : "text-foreground"}`}>
         {settings.brandName.toUpperCase()}
-        <span className="mt-1 block text-[9px] font-normal tracking-[0.2em] text-primary-foreground/65">REAL ESTATE · PROJECTS</span>
+        <span className={`mt-1 block text-[9px] font-normal tracking-[0.2em] ${inverse ? "text-primary-foreground/65" : "text-muted-foreground"}`}>REAL ESTATE · PROJECTS</span>
       </span>
     </Link>
   );
@@ -52,7 +52,7 @@ export function Navbar({ projects, settings }: { projects: ProjectNavItem[]; set
           <Link className="nav-link" href="/contact">Contact</Link>
           <Link href="/contact" className="nav-cta">Enquire now <ArrowUpRight aria-hidden="true" /></Link>
         </div>
-        <button type="button" className="grid size-11 place-items-center text-primary-foreground md:hidden" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls="mobile-navigation" aria-label={open ? "Close menu" : "Open menu"}>
+        <button type="button" className="grid size-11 place-items-center text-foreground md:hidden" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls="mobile-navigation" aria-label={open ? "Close menu" : "Open menu"}>
           {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         </button>
       </nav>
@@ -73,13 +73,14 @@ export function SectionLabel({ children, inverse = false }: { children: React.Re
   return <p className={`mb-5 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.22em] ${inverse ? "text-accent" : "text-primary"}`}><span className="h-px w-8 bg-current" />{children}</p>;
 }
 
-export function PageHero({ eyebrow, title, intro, image }: { eyebrow: string; title: React.ReactNode; intro?: string; image?: string }) {
+export function PageHero({ eyebrow, title, intro, image, actions }: { eyebrow: string; title: React.ReactNode; intro?: string; image?: string; actions?: React.ReactNode }) {
   return <section className={`page-hero ${image ? "page-hero-image" : "page-hero-solid"}`}>
     {image && <Image src={image} alt="" fill priority className="object-cover" sizes="100vw" unoptimized />}
     {image && <div className="page-hero-overlay" aria-hidden="true" />}
     <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-14 pt-40 sm:px-8 lg:px-12 lg:pb-20">
       <SectionLabel inverse>{eyebrow}</SectionLabel><h1 className="max-w-5xl font-serif text-5xl leading-[0.96] tracking-tight text-primary-foreground sm:text-7xl lg:text-8xl">{title}</h1>
       {intro && <p className="mt-7 max-w-2xl text-base leading-relaxed text-primary-foreground/80 sm:text-lg">{intro}</p>}
+      {actions && <div className="page-hero-actions">{actions}</div>}
     </div>
   </section>;
 }
@@ -147,7 +148,7 @@ export function Footer({ settings, projects = [] }: { settings: SiteSettings; pr
   return <footer className="site-footer">
     <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-12 lg:py-16">
       <div className="grid gap-10 border-b border-primary-foreground/15 pb-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.8fr_0.9fr_1fr]">
-        <div><Logo settings={settings} /><p className="mt-5 max-w-xs text-sm leading-relaxed text-primary-foreground/65">{settings.tagline}</p></div>
+        <div><Logo settings={settings} inverse /><p className="mt-5 max-w-xs text-sm leading-relaxed text-primary-foreground/65">{settings.tagline}</p></div>
         <div><h2 className="footer-heading">Explore</h2><div className="footer-links"><Link href="/about">About</Link><Link href="/projects">Projects</Link><Link href="/gallery">Gallery</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy policy</Link></div></div>
         <div><h2 className="footer-heading">Projects</h2><div className="footer-links">{projects.slice(0, 6).map((project) => <Link key={project.id} href={`/projects/${project.slug}`}>{project.name}</Link>)}</div></div>
         <div><h2 className="footer-heading">Contact</h2><address className="not-italic text-sm leading-relaxed text-primary-foreground/65">{settings.officeAddress.map((line, index) => <span className="block" key={`${line}-${index}`}>{line}</span>)}</address>

@@ -5,11 +5,16 @@ import { getAdminSession } from "@/lib/admin";
 import { cloudinary } from "@/lib/cloudinary";
 import { isSameOriginRequest } from "@/lib/security";
 
-const maxFileBytes = 8 * 1024 * 1024;
+const maxImageOrPdfBytes = 8 * 1024 * 1024;
+const maxVideoBytes = 50 * 1024 * 1024;
 const fileSchema = z.object({
   name: z.string().trim().min(1).max(160),
-  type: z.enum(["image/jpeg", "image/png", "image/webp", "application/pdf"]),
-  size: z.number().int().positive().max(maxFileBytes),
+  type: z.enum(["image/jpeg", "image/png", "image/webp", "application/pdf", "video/mp4"]),
+  size: z.number().int().positive().max(maxVideoBytes),
+}).superRefine((file, context) => {
+  if (file.type !== "video/mp4" && file.size > maxImageOrPdfBytes) {
+    context.addIssue({ code: "custom", message: "Images and PDFs must be under 8 MB." });
+  }
 });
 const requestSchema = z.object({ files: z.array(fileSchema).min(1).max(5) });
 
@@ -34,8 +39,8 @@ export async function POST(request: Request) {
   }
 
   const uploads = files.map((file) => {
-    const resourceType = file.type === "application/pdf" ? "raw" : "image";
-    const allowedFormats = resourceType === "raw" ? "pdf" : "jpg,png,webp";
+    const resourceType = file.type === "application/pdf" ? "raw" : file.type === "video/mp4" ? "video" : "image";
+    const allowedFormats = resourceType === "raw" ? "pdf" : resourceType === "video" ? "mp4" : "jpg,png,webp";
     const timestamp = Math.floor(Date.now() / 1000);
     const publicId = randomUUID();
     const parameters = {

@@ -8,7 +8,7 @@ const assetSchema = z.object({
   url: z.string().url().refine((value) => value.startsWith("https://"), "Asset URLs must use HTTPS."),
   publicId: z.string().max(240).optional(),
   alt: z.string().trim().max(160).default(""),
-  resourceType: z.enum(["image", "raw"]).default("image"),
+  resourceType: z.enum(["image", "raw", "video"]).default("image"),
   format: z.string().max(20).default(""),
   bytes: z.number().int().nonnegative().optional(),
 });
@@ -68,6 +68,13 @@ export type Project = ProjectInput & {
   updatedAt: string;
 };
 
+const videoAssetSchema = assetSchema.refine((asset) => asset.resourceType === "video", "Hero media must be a video.");
+const homeStatSchema = z.object({
+  label: z.string().trim().min(1).max(80),
+  value: z.number().int().min(0).max(10000000),
+  suffix: z.string().trim().max(20).default(""),
+});
+
 export const siteSettingsSchema = z.object({
   brandName: z.string().trim().min(2).max(100),
   tagline: z.string().trim().max(180).default(""),
@@ -79,6 +86,21 @@ export const siteSettingsSchema = z.object({
   instagramUrl: httpsUrl(500),
   facebookUrl: httpsUrl(500),
   linkedinUrl: httpsUrl(500),
+  homeHeroVideo: videoAssetSchema.optional(),
+  homeHeroImages: z.array(imageSchema.nullable()).max(4).default([]),
+  homeStoryImage: imageSchema.optional(),
+  aboutHeroImage: imageSchema.optional(),
+  aboutStoryImage: imageSchema.optional(),
+  leadershipPortrait: imageSchema.optional(),
+  aboutIntroduction: optionalText(3000),
+  aboutVision: optionalText(1200),
+  aboutMission: optionalText(1200),
+  leadershipName: optionalText(100),
+  leadershipTitle: optionalText(100),
+  leadershipMessage: optionalText(2000),
+  leadershipBio: optionalText(3000),
+  coreValues: stringList(8, 120),
+  homeStats: z.array(homeStatSchema).max(4).default([]),
 });
 
 export type SiteSettings = z.infer<typeof siteSettingsSchema>;
