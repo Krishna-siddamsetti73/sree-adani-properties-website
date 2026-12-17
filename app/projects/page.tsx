@@ -19,7 +19,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
     page: Number.isFinite(page) ? page : 1,
   });
 
-  return <main><PublicNavbar /><PageHero eyebrow="Sree Avani Properties" title={<>Our <em className="font-normal text-accent">projects.</em></>} intro="Explore the current portfolio and find the project details that matter to you." />
+  return <main><PublicNavbar /><PageHero eyebrow="Sree Avani Properties" title={<>Discover our<br /><em className="font-normal text-accent">developments.</em></>} intro="Search the published portfolio by location, category and development stage." />
     <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-12 lg:py-20"><ProjectDirectory {...result} query={params.q ?? ""} status={params.status ?? ""} category={params.category ?? ""} /></section>
     <PublicFooter />
   </main>;

@@ -17,11 +17,12 @@ export function ImageGallery({ items }: { items: GalleryItem[] }) {
     if (selected === null && dialog.open) dialog.close();
   }, [selected]);
 
-  if (!items.length) return <div className="empty-state"><h2 className="font-serif text-3xl">Project photography will appear here.</h2><p className="mt-2 text-sm text-muted-foreground">Published project images are managed from the admin media library.</p></div>;
+  const visibleItems = items.filter((item) => Boolean(item.url?.trim()));
+  if (!visibleItems.length) return <div className="empty-state"><h2 className="font-serif text-3xl">Project photography will appear here.</h2><p className="mt-2 text-sm text-muted-foreground">Published project images are managed from the admin media library.</p></div>;
 
-  const active = selected === null ? null : items[selected];
+  const active = selected === null ? null : visibleItems[selected];
   return <>
-    <div className="gallery-grid">{items.map((item, index) => <button key={`${item.url}-${index}`} className={`gallery-tile gallery-tile-${index % 5}`} type="button" onClick={() => setSelected(index)} aria-label={`View ${item.alt || item.projectName || "project photo"}`}>
+    <div className="gallery-grid">{visibleItems.map((item, index) => <button key={`${item.url}-${index}`} className={`gallery-tile gallery-tile-${index % 5}`} type="button" onClick={() => setSelected(index)} aria-label={`View ${item.alt || item.projectName || "project photo"}`}>
       <Image src={item.url} alt={item.alt || item.projectName || "Property project"} fill sizes="(max-width: 768px) 100vw, 40vw" className="object-cover transition-transform duration-700 hover:scale-[1.03]" unoptimized />
       <span className="gallery-tile-label">{item.projectName || "Project photography"}<ArrowUpRight aria-hidden="true" /></span>
     </button>)}</div>

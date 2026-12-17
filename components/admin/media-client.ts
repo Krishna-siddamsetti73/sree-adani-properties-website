@@ -2,7 +2,7 @@ import type { ProjectAsset } from "@/lib/models";
 
 type SignedUpload = {
   uploadUrl: string;
-  resourceType: "image" | "raw";
+  resourceType: "image" | "raw" | "video";
   alt: string;
   fileName: string;
   fileType: string;
@@ -13,7 +13,7 @@ type SignedUpload = {
 type CloudinaryUploadResult = {
   public_id: string;
   secure_url: string;
-  resource_type: "image" | "raw";
+  resource_type: "image" | "raw" | "video";
   format: string;
   bytes: number;
 };
@@ -60,7 +60,7 @@ export async function uploadFiles(files: File[], onProgress: (progress: number) 
   }
 
   const signedUploads = signResult.uploads as SignedUpload[];
-  const uploaded: Array<{ publicId: string; resourceType: "image" | "raw"; alt: string }> = [];
+  const uploaded: Array<{ publicId: string; resourceType: "image" | "raw" | "video"; alt: string }> = [];
   const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
   let completedBytes = 0;
 

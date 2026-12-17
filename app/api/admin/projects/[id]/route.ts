@@ -83,7 +83,7 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
     if (!mediaRecord) continue;
     try {
       const result = await cloudinary.uploader.destroy(asset.publicId, {
-        resource_type: asset.resourceType === "raw" ? "raw" : "image",
+        resource_type: asset.resourceType === "raw" ? "raw" : asset.resourceType === "video" ? "video" : "image",
         invalidate: true,
       });
       if (result.result === "ok" || result.result === "not found") {

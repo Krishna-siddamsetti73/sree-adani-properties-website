@@ -5,7 +5,8 @@ import { PublicFooter, PublicNavbar } from "@/components/public-shell";
 import { ImageGallery } from "@/components/image-gallery";
 import { ProjectCard, PublicButton, SectionLabel } from "@/components/site";
 import { getPublishedProjects } from "@/lib/projects";
-import { getHomeHeroImages } from "@/lib/media";
+import { getSiteSettings } from "@/lib/site-settings";
+import type { ProjectAsset } from "@/lib/models";
 import { HomeHero } from "@/components/home-hero";
 
 const reasons = [
@@ -38,7 +39,8 @@ export async function generateMetadata() {
 }
 
 export default async function HomePage() {
-  const [projects, heroImages] = await Promise.all([getPublishedProjects(), getHomeHeroImages()]);
+  const [projects, settings] = await Promise.all([getPublishedProjects(), getSiteSettings()]);
+  const heroImages = settings.homeHeroImages.filter((image): image is ProjectAsset => image !== null);
   const featured = projects.find((project) => project.featured) ?? projects[0];
   const photographs = projects.flatMap((project) => [
     ...(project.coverImage?.url ? [{ url: project.coverImage.url, alt: project.coverImage.alt || project.name, projectName: project.name }] : []),
@@ -47,25 +49,16 @@ export default async function HomePage() {
 
   return <main>
     <PublicNavbar />
-    <HomeHero images={heroImages} location={featured?.location || "Real estate · Telangana"} />
-    <section className="home-hero-legacy">
-      {featured?.coverImage?.url && <Image src={featured.coverImage.url} alt={featured.coverImage.alt || featured.name} fill priority sizes="100vw" className="object-cover" unoptimized />}
-      <div className="home-hero-overlay" aria-hidden="true" />
-      <div className="home-hero-content">
-        <SectionLabel inverse>{featured?.location || "Real estate · Telangana"}</SectionLabel>
-        <h1 className="max-w-5xl font-serif text-5xl leading-[0.94] tracking-tight text-primary-foreground sm:text-7xl lg:text-8xl">Spaces that shape<br /><em className="font-normal text-accent">your future.</em></h1>
-        <p className="mt-7 max-w-xl text-base leading-relaxed text-primary-foreground/80 sm:text-lg">Thoughtfully planned properties, distinctive locations and room to build a life around the land.</p>
-        <div className="mt-9 flex flex-wrap gap-3"><PublicButton href="/projects">Explore projects</PublicButton><PublicButton href="/contact" tone="light">Get in touch</PublicButton></div>
-      </div>
-      <div className="home-hero-caption"><span>{featured?.name || "Sree Avani Properties"}</span><span>{featured?.projectNumber || "Discover the portfolio"}</span></div>
-    </section>
+    <HomeHero images={heroImages.map((image) => ({ url: image.url, alt: image.alt || "Sree Avani Properties development" }))} videoUrl={settings.homeHeroVideo?.url} location={featured?.location || "Real estate · Telangana"} />
 
     <section id="discover" className="home-story">
       <div className="home-story-copy"><SectionLabel>Our real estate story</SectionLabel><h2 className="font-serif text-4xl leading-[1.02] text-foreground sm:text-6xl">A place to begin<br /><em className="font-normal text-primary">what comes next.</em></h2><p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">A property decision starts with a clear picture of the place, the plan and the people behind it. Sree Avani Properties brings project information together so you can explore at your own pace and take the next step with confidence.</p><Link className="text-link mt-7" href="/about">Read our story <ArrowUpRight aria-hidden="true" /></Link></div>
-      <div className="home-story-image">{(heroImages[0]?.url || featured?.coverImage?.url) && <Image src={heroImages[0]?.url || featured!.coverImage!.url} alt={heroImages[0]?.alt || featured?.coverImage?.alt || "A Sree Avani Properties development"} fill sizes="(max-width: 900px) 100vw, 50vw" className="object-cover" unoptimized />}</div>
+      {(settings.homeStoryImage?.url || featured?.coverImage?.url) && <div className="home-story-image"><Image src={settings.homeStoryImage?.url || featured!.coverImage!.url} alt={settings.homeStoryImage?.alt || featured?.coverImage?.alt || "A Sree Avani Properties development"} fill sizes="(max-width: 900px) 100vw, 50vw" className="object-cover" unoptimized /></div>}
     </section>
 
     <section className="why-us-section"><div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-12 lg:py-24"><div className="section-heading-row"><div><SectionLabel>Why choose us</SectionLabel><h2 className="font-serif text-4xl leading-tight text-foreground sm:text-6xl">Good decisions begin<br /><em className="font-normal text-primary">with clear details.</em></h2></div><p className="max-w-md text-sm leading-relaxed text-muted-foreground">Explore each development with practical information and a team ready to answer your questions.</p></div><div className="why-us-grid">{reasons.map(({ title, copy, icon: Icon }, index) => <article className="why-us-card" key={title}><span className="why-us-number">0{index + 1}</span><Icon aria-hidden="true" /><h3>{title}</h3><p>{copy}</p></article>)}</div></div></section>
+
+    {settings.homeStats.length > 0 && <section className="home-stat-section" aria-label="Company statistics"><div className="mx-auto grid max-w-7xl grid-cols-2 gap-px border border-border bg-border px-5 sm:px-8 lg:grid-cols-4 lg:px-12">{settings.homeStats.map((stat) => <article className="home-stat" key={stat.label}><strong>{stat.value.toLocaleString()}{stat.suffix}</strong><span>{stat.label}</span></article>)}</div></section>}
 
     <section className="home-faq"><div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[.75fr_1.25fr] lg:px-12 lg:py-24"><div><SectionLabel>Real estate, explained</SectionLabel><h2 className="font-serif text-4xl leading-tight text-foreground sm:text-6xl">Questions worth<br /><em className="font-normal text-primary">asking first.</em></h2><p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">A few helpful starting points as you explore a property or plan a site visit.</p><Link className="text-link mt-7" href="/contact">Ask our team <ArrowUpRight aria-hidden="true" /></Link></div><div className="home-faq-list">{faqs.map((faq) => <details key={faq.question}><summary><span>{faq.question}</span><BadgeCheck aria-hidden="true" /></summary><p>{faq.answer}</p></details>)}</div></div></section>
 

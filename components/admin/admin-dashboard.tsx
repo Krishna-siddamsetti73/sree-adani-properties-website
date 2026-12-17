@@ -1,14 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Building2, ChevronDown, CircleUserRound, FileImage, LayoutDashboard, LogOut, Mail, Settings2 } from "lucide-react";
+import { ArrowUpRight, Building2, ChevronDown, CircleUserRound, FileImage, Images, LayoutDashboard, LogOut, Mail, Settings2 } from "lucide-react";
 import type { Project } from "@/lib/models";
 import type { ProjectAsset, SiteSettings } from "@/lib/models";
 import { LeadManager } from "@/components/admin/lead-manager";
 import { MediaLibrary } from "@/components/admin/media-library";
 import { ProjectManager } from "@/components/admin/project-manager";
 import { SettingsManager } from "@/components/admin/settings-manager";
+import { SiteContentManager } from "@/components/admin/site-content-manager";
+import { logoUrl } from "@/lib/site-data";
 
 type Lead = {
   id: string; name: string; phone: string; email?: string; projectName?: string; projectSlug?: string;
@@ -17,13 +20,14 @@ type Lead = {
   followUpNote?: string; siteVisitDate?: string; createdAt: string;
 };
 type MediaItem = ProjectAsset & { id: string; createdAt: string };
-type Section = "overview" | "projects" | "leads" | "media" | "settings" | "profile";
+type Section = "overview" | "projects" | "leads" | "media" | "site-content" | "settings" | "profile";
 
 const navigation: { id: Section; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "overview", label: "Dashboard", icon: LayoutDashboard },
   { id: "projects", label: "Projects", icon: Building2 },
   { id: "leads", label: "Enquiries", icon: Mail },
   { id: "media", label: "Media library", icon: FileImage },
+  { id: "site-content", label: "Site content", icon: Images },
   { id: "settings", label: "Website settings", icon: Settings2 },
   { id: "profile", label: "Admin profile", icon: CircleUserRound },
 ];
@@ -65,7 +69,7 @@ export function AdminDashboard({
 
   return <main className="admin-app">
     <aside className={`admin-sidebar ${mobileOpen ? "is-open" : ""}`}>
-      <div className="admin-brand"><span className="admin-brand-mark">SA</span><div><strong>Sree Avani</strong><small>Properties admin</small></div></div>
+      <div className="admin-brand"><span className="admin-brand-logo"><Image src={logoUrl} alt="" width={52} height={52} unoptimized /></span><div><strong>Sree Avani</strong><small>Properties admin</small></div></div>
       <p className="admin-nav-label">Workspace</p>
       <nav aria-label="Admin sections" className="admin-navigation">{navigation.map(({ id, label, icon: Icon }) => <button type="button" key={id} className={`admin-nav-item ${section === id ? "is-active" : ""}`} aria-current={section === id ? "page" : undefined} onClick={() => { setSection(id); setMobileOpen(false); }}><Icon aria-hidden="true" />{label}{id === "leads" && newLeads > 0 && <span className="admin-nav-count">{newLeads}</span>}</button>)}</nav>
       <div className="admin-sidebar-bottom"><Link href="/" target="_blank" className="admin-nav-item">View website <ArrowUpRight aria-hidden="true" /></Link><button type="button" className="admin-nav-item" onClick={logout}><LogOut aria-hidden="true" />Sign out</button><p role="status" className="admin-form-message">{logoutMessage}</p></div>
@@ -81,6 +85,7 @@ export function AdminDashboard({
         {section === "projects" && <ProjectManager initialProjects={projects} />}
         {section === "leads" && <LeadManager initialLeads={leads} />}
         {section === "media" && <MediaLibrary initialMedia={media} />}
+        {section === "site-content" && <SiteContentManager initialSettings={settings} media={media} onOpenMedia={() => setSection("media")} />}
         {section === "settings" && <SettingsManager initialSettings={settings} />}
         {section === "profile" && <section><div className="admin-section-heading"><div><p className="admin-kicker font-mono">Account access</p><h2>Admin profile</h2></div></div><div className="profile-panel"><span className="admin-user-avatar admin-user-avatar-large">{user.name.slice(0, 1).toUpperCase()}</span><div><h3>{user.name}</h3><p>{user.email}</p><p className="mt-4 text-sm text-muted-foreground">This panel displays your verified server-side administrator identity. Profile editing and password changes are not enabled here.</p></div><button type="button" className="admin-button admin-button-secondary" onClick={logout}><LogOut aria-hidden="true" /> Sign out</button></div></section>}
       </div>

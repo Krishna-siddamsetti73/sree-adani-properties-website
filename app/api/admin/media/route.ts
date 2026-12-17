@@ -6,10 +6,11 @@ import { cloudinary } from "@/lib/cloudinary";
 import { getDatabase } from "@/lib/db";
 import { isSameOriginRequest } from "@/lib/security";
 
-const maxFileBytes = 8 * 1024 * 1024;
+const maxImageOrPdfBytes = 8 * 1024 * 1024;
+const maxVideoBytes = 50 * 1024 * 1024;
 const assetRegistrationSchema = z.object({
   publicId: z.string().min(1).max(240),
-  resourceType: z.enum(["image", "raw"]),
+  resourceType: z.enum(["image", "raw", "video"]),
   alt: z.string().trim().max(160).default(""),
 });
 const registrationSchema = z.object({ assets: z.array(assetRegistrationSchema).min(1).max(5) });
@@ -46,9 +47,12 @@ export async function POST(request: Request) {
       const resource = await cloudinary.api.resource(asset.publicId, { resource_type: asset.resourceType });
       const allowedFormat = asset.resourceType === "raw"
         ? resource.format === "pdf"
-        : ["jpg", "png", "webp"].includes(resource.format);
+        : asset.resourceType === "video"
+          ? resource.format === "mp4"
+          : ["jpg", "png", "webp"].includes(resource.format);
+      const maximumBytes = asset.resourceType === "video" ? maxVideoBytes : maxImageOrPdfBytes;
       if (!resource.secure_url?.startsWith("https://") || resource.resource_type !== asset.resourceType
-        || !allowedFormat || resource.bytes < 1 || resource.bytes > maxFileBytes) {
+        || !allowedFormat || resource.bytes < 1 || resource.bytes > maximumBytes) {
         throw new Error("Cloudinary resource did not satisfy the upload policy.");
       }
       return {
@@ -101,8 +105,12 @@ export async function DELETE(request: Request) {
 
   const db = await getDatabase();
   const asset = await db.collection("media").findOne({ publicId });
-  const resourceType = asset?.resourceType === "raw" || body.resourceType === "raw" ? "raw" : "image";
-  if (!asset && !["image", "raw"].includes(String(body.resourceType))) {
+  const resourceType = asset?.resourceType === "raw" || body.resourceType === "raw"
+    ? "raw"
+    : asset?.resourceType === "video" || body.resourceType === "video"
+      ? "video"
+      : "image";
+  if (!asset && !["image", "raw", "video"].includes(String(body.resourceType))) {
     return NextResponse.json({ error: "Media item not found." }, { status: 404 });
   }
   const referenced = await db.collection("projects").findOne({
@@ -114,7 +122,17 @@ export async function DELETE(request: Request) {
       { "floorPlans.publicId": publicId },
     ],
   }, { projection: { _id: 1 } });
-  if (referenced) return NextResponse.json({ error: "Remove this file from its project before deleting it." }, { status: 409 });
+  const siteContentReference = await db.collection("siteSettings").findOne({
+    $or: [
+      { "homeHeroVideo.publicId": publicId },
+      { "homeHeroImages.publicId": publicId },
+      { "homeStoryImage.publicId": publicId },
+      { "aboutHeroImage.publicId": publicId },
+      { "aboutStoryImage.publicId": publicId },
+      { "leadershipPortrait.publicId": publicId },
+    ],
+  }, { projection: { _id: 1 } });
+  if (referenced || siteContentReference) return NextResponse.json({ error: "Remove this file from its website section or project before deleting it." }, { status: 409 });
 
   const result = await cloudinary.uploader.destroy(publicId, {
     resource_type: resourceType,
