@@ -1,10 +1,30 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Compass, FileCheck2, MapPin, MessageCircle, Trees, UsersRound } from "lucide-react";
 import { PublicFooter, PublicNavbar } from "@/components/public-shell";
 import { ImageGallery } from "@/components/image-gallery";
 import { ProjectCard, PublicButton, SectionLabel } from "@/components/site";
 import { getPublishedProjects } from "@/lib/projects";
+import { getHomeHeroImages } from "@/lib/media";
+import { HomeHero } from "@/components/home-hero";
+
+const reasons = [
+  { title: "Clear project details", copy: "Review project information, plans and available documents in one place.", icon: FileCheck2 },
+  { title: "Location in focus", copy: "Explore the neighbourhood and the connections that matter to your plans.", icon: Compass },
+  { title: "Thoughtful planning", copy: "Compare layouts, amenities and development details before you decide.", icon: Trees },
+  { title: "A guided site visit", copy: "Talk with our team to arrange a visit and see the location for yourself.", icon: MapPin },
+  { title: "Straightforward enquiries", copy: "Ask about pricing, availability or project specifics directly with our team.", icon: MessageCircle },
+  { title: "People to help", copy: "Get support as you review options and decide on your next step.", icon: UsersRound },
+];
+
+const faqs = [
+  { question: "What should I check before buying a plot or property?", answer: "Review ownership records, approvals, boundaries, access, utilities and the sale terms. Ask a qualified local property lawyer to review the documents before you commit." },
+  { question: "How can I arrange a site visit?", answer: "Use the contact form to share the project you are interested in and your preferred date. The team can confirm a suitable time and share directions." },
+  { question: "Are prices and availability fixed?", answer: "Prices and availability can change. Contact the team for current details and ask for any quoted price, inclusions and payment terms in writing." },
+  { question: "What documents should I ask to see?", answer: "Ask for the relevant ownership, approval and project documents, along with a written description of what is included. Which documents apply depends on the property and location." },
+  { question: "Can I compare project layouts and amenities?", answer: "Yes. Open a project page to review its published layouts, amenities, specifications and media, then contact the team if you need clarification." },
+  { question: "How do I enquire about financing or payment terms?", answer: "Contact the team for the current payment schedule. Financing eligibility and terms depend on your lender and circumstances, so confirm directly with the lender." },
+];
 
 
 export const dynamic = "force-dynamic";
@@ -18,7 +38,7 @@ export async function generateMetadata() {
 }
 
 export default async function HomePage() {
-  const projects = await getPublishedProjects();
+  const [projects, heroImages] = await Promise.all([getPublishedProjects(), getHomeHeroImages()]);
   const featured = projects.find((project) => project.featured) ?? projects[0];
   const photographs = projects.flatMap((project) => [
     ...(project.coverImage?.url ? [{ url: project.coverImage.url, alt: project.coverImage.alt || project.name, projectName: project.name }] : []),
@@ -27,7 +47,8 @@ export default async function HomePage() {
 
   return <main>
     <PublicNavbar />
-    <section className="home-hero">
+    <HomeHero images={heroImages} location={featured?.location || "Real estate · Telangana"} />
+    <section className="home-hero-legacy">
       {featured?.coverImage?.url && <Image src={featured.coverImage.url} alt={featured.coverImage.alt || featured.name} fill priority sizes="100vw" className="object-cover" unoptimized />}
       <div className="home-hero-overlay" aria-hidden="true" />
       <div className="home-hero-content">
@@ -39,10 +60,14 @@ export default async function HomePage() {
       <div className="home-hero-caption"><span>{featured?.name || "Sree Avani Properties"}</span><span>{featured?.projectNumber || "Discover the portfolio"}</span></div>
     </section>
 
-    <section id="discover" className="editorial-intro">
-      <div><SectionLabel>Our approach</SectionLabel><h2 className="font-serif text-4xl leading-[1.02] text-foreground sm:text-6xl">Considered places.<br /><em className="font-normal text-primary">Clear choices.</em></h2></div>
-      <div className="editorial-intro-copy"><p className="text-lg leading-relaxed text-muted-foreground">Sree Avani Properties presents projects with a focus on thoughtful planning, useful amenities and a clear path from first enquiry to site visit.</p><Link className="text-link mt-6" href="/about">Discover the company <ArrowUpRight aria-hidden="true" /></Link></div>
+    <section id="discover" className="home-story">
+      <div className="home-story-copy"><SectionLabel>Our real estate story</SectionLabel><h2 className="font-serif text-4xl leading-[1.02] text-foreground sm:text-6xl">A place to begin<br /><em className="font-normal text-primary">what comes next.</em></h2><p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">A property decision starts with a clear picture of the place, the plan and the people behind it. Sree Avani Properties brings project information together so you can explore at your own pace and take the next step with confidence.</p><Link className="text-link mt-7" href="/about">Read our story <ArrowUpRight aria-hidden="true" /></Link></div>
+      <div className="home-story-image">{(heroImages[0]?.url || featured?.coverImage?.url) && <Image src={heroImages[0]?.url || featured!.coverImage!.url} alt={heroImages[0]?.alt || featured?.coverImage?.alt || "A Sree Avani Properties development"} fill sizes="(max-width: 900px) 100vw, 50vw" className="object-cover" unoptimized />}</div>
     </section>
+
+    <section className="why-us-section"><div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-12 lg:py-24"><div className="section-heading-row"><div><SectionLabel>Why choose us</SectionLabel><h2 className="font-serif text-4xl leading-tight text-foreground sm:text-6xl">Good decisions begin<br /><em className="font-normal text-primary">with clear details.</em></h2></div><p className="max-w-md text-sm leading-relaxed text-muted-foreground">Explore each development with practical information and a team ready to answer your questions.</p></div><div className="why-us-grid">{reasons.map(({ title, copy, icon: Icon }, index) => <article className="why-us-card" key={title}><span className="why-us-number">0{index + 1}</span><Icon aria-hidden="true" /><h3>{title}</h3><p>{copy}</p></article>)}</div></div></section>
+
+    <section className="home-faq"><div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[.75fr_1.25fr] lg:px-12 lg:py-24"><div><SectionLabel>Real estate, explained</SectionLabel><h2 className="font-serif text-4xl leading-tight text-foreground sm:text-6xl">Questions worth<br /><em className="font-normal text-primary">asking first.</em></h2><p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">A few helpful starting points as you explore a property or plan a site visit.</p><Link className="text-link mt-7" href="/contact">Ask our team <ArrowUpRight aria-hidden="true" /></Link></div><div className="home-faq-list">{faqs.map((faq) => <details key={faq.question}><summary><span>{faq.question}</span><BadgeCheck aria-hidden="true" /></summary><p>{faq.answer}</p></details>)}</div></div></section>
 
     <section className="featured-section">
       <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
